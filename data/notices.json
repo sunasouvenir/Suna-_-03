@@ -1,6 +1,60 @@
 {
-  "checked": "2026-11-02",
+  "checked": "2026-11-09",
   "notices": [
+    {
+      "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252662",
+      "source": "seo",
+      "title": "2027년 평생학습센터 강사 공개모집 합격자 공고",
+      "type": "강사모집",
+      "url": "https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252662",
+      "deadline": null,
+      "attachments": [
+        {
+          "name": "쓰레기 배출요령 가이드",
+          "url": "https://dgs.go.kr/viewer/doc.html?fn=20260814022734407ruh&rs=/download/synap/BOARD/POST/582/"
+        }
+      ],
+      "found": "2026-11-09",
+      "status": "auto"
+    },
+    {
+      "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252781",
+      "source": "seo",
+      "title": "2027년 서구 평생학습센터 1분기 강좌 수강생 모집 안내 - 추후 상세 내용 등록 예정 새 글",
+      "type": "수강생모집",
+      "url": "https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252781",
+      "deadline": null,
+      "attachments": [
+        {
+          "name": "쓰레기 배출요령 가이드",
+          "url": "https://dgs.go.kr/viewer/doc.html?fn=20260814022734407ruh&rs=/download/synap/BOARD/POST/582/"
+        }
+      ],
+      "found": "2026-11-09",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8068&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "2026년 달서50플러스센터 연말특강 수강생 모집 새글",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8068&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": null,
+      "attachments": [],
+      "found": "2026-11-09",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8032&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "2026년 달서평생학습관 연말특강 「배움종합선물세트」 수강생 모집",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8032&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": "2026-11-04",
+      "attachments": [],
+      "found": "2026-11-09",
+      "status": "auto"
+    },
     {
       "id": "yu:https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232161979",
       "source": "yu",
