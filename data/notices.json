@@ -1,6 +1,77 @@
 {
-  "checked": "2026-11-09",
+  "checked": "2026-11-16",
   "notices": [
+    {
+      "id": "yu:https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232472766",
+      "source": "yu",
+      "title": "2026-2학기(겨울학기)12월개강 사회복지현장실습 학습자 모집 NEW",
+      "type": "수강생모집",
+      "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232472766",
+      "deadline": "2027-03-20",
+      "attachments": [
+        {
+          "name": "2026-2학기(겨울학기) 학점은행제 사회복지현장실습 모집요강.hwp",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381427"
+        },
+        {
+          "name": "첨부파일 다운로드",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381427"
+        },
+        {
+          "name": "수강신청서.hwpx",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381428"
+        },
+        {
+          "name": "첨부파일 다운로드",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381428"
+        },
+        {
+          "name": "실습계획서.hwpx",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381429"
+        },
+        {
+          "name": "첨부파일 다운로드",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381429"
+        },
+        {
+          "name": "실습과목 온라인 원서접수 방법.pdf",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381430"
+        },
+        {
+          "name": "첨부파일 다운로드",
+          "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=fileDownload&articleNo=232472766&attachNo=381430"
+        }
+      ],
+      "found": "2026-11-16",
+      "status": "auto"
+    },
+    {
+      "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252839",
+      "source": "seo",
+      "title": "서구 평생학습센터 「2026년, 한 해를 빚다」 원데이클래스 참여자 모집",
+      "type": "수강생모집",
+      "url": "https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252839",
+      "deadline": null,
+      "attachments": [
+        {
+          "name": "쓰레기 배출요령 가이드",
+          "url": "https://dgs.go.kr/viewer/doc.html?fn=20260814022734407ruh&rs=/download/synap/BOARD/POST/582/"
+        }
+      ],
+      "found": "2026-11-16",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8122&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "12월 달콤한 달서학습달인 재능나눔 강의 희망자 모집",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8122&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": null,
+      "attachments": [],
+      "found": "2026-11-16",
+      "status": "auto"
+    },
     {
       "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252662",
       "source": "seo",
