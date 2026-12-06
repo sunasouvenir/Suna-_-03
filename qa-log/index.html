@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대화 기록장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 차분한 업무 다이어리. 무엇을 물었고 무엇이 끝났는지 한눈에.
+   IDEA: 표지가 남색인 월간 플래너. 펼치면 달력, 뒤에는 진행표와 기록 일지.
+   PICTURE: 첫 화면의 큰 월간 달력. 날마다 주제 색 칩이 붙어 있음.
+   COLOUR and TYPE: 남색 표지 #1f2d7a, 흰 속지, 형광펜 노랑 #ffd23f(오늘·선택). Do Hyeon 제목 + Noto Sans KR.
+   LAYOUT: 남색 띠(제목·요약·탭) → 달력+그날 기록(넓으면 옆, 좁으면 아래) / 진행표 / 일지. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1330);--paper:light-dark(#ffffff,#141a3d);--ink:light-dark(#141a33,#e9ecfb);
+  --muted:light-dark(#5b6280,#a3abd0);--line:light-dark(#e2e5f1,#283062);--soft:light-dark(#f3f4fa,#1a2150);
+  --band:light-dark(#1f2d7a,#151d55);--hi:#ffd23f;--hi-ink:#2a2200;--danger:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--band);color:#fff;padding-bottom:0}
+.top h1{font-size:clamp(34px,5vw,50px)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 22px;color:#d7dcff}
+.sum b{color:#fff;font-size:22px;font-weight:700;margin-right:4px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{color:#d7dcff;text-decoration:none;padding:12px 18px;border-radius:12px 12px 0 0;min-height:44px;font-weight:500}
+.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.bar h2{font-size:32px;margin-right:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.btn:hover{background:var(--soft)}
+.btn.go{background:var(--band);color:#fff;border-color:var(--band)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.cal-wrap{display:grid;gap:24px}
+@media(min-width:1000px){.cal-wrap{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal .wd{padding:8px;font-size:13px;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.cal .wd:first-child{color:var(--danger)}
+.day{min-height:104px;padding:6px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day:hover{background:var(--soft)}
+.day.out{background:var(--soft);color:var(--muted);opacity:.6}
+.day .n{font-size:14px;font-weight:700;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.day.today .n{background:var(--hi);color:var(--hi-ink)}
+.day[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--band)}
+.chip{display:block;font-size:12px;line-height:1.3;padding:2px 6px;border-radius:5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:12px;color:var(--muted)}
+@media(max-width:600px){.day{min-height:62px;padding:4px}.chip{font-size:0;height:7px;padding:0;border-radius:4px}.more{font-size:11px}}
+.side h3{font-size:26px;margin-bottom:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper);margin-bottom:12px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.q{font-weight:700;margin:8px 0 4px}
+.q::before{content:"Q. ";color:var(--muted)}
+.a{margin:0;white-space:pre-wrap}
+.a::before{content:"A. ";color:var(--muted);font-weight:700}
+.card ul{margin:8px 0 0;padding-left:20px}
+.pg{white-space:nowrap;background:var(--hi);color:var(--hi-ink);border-radius:6px;padding:0 6px;font-weight:700}
+.acts{display:flex;gap:6px;margin-top:10px}
+.empty{color:var(--muted);padding:24px 0}
+.prow{display:grid;gap:6px 24px;grid-template-columns:minmax(0,1fr) auto;padding:20px 0;border-bottom:1px solid var(--line)}
+.prow h3{font-size:26px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pct{font-family:"Do Hyeon",sans-serif;font-size:clamp(34px,5vw,48px);line-height:1;text-align:right;white-space:nowrap}
+.meter{grid-column:1/-1;height:14px;background:var(--soft);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:8px}
+.pinfo{grid-column:1/-1;display:grid;gap:4px 24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));font-size:15px}
+.pinfo span{color:var(--muted)}
+.st{white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);font-family:"Noto Sans KR",sans-serif;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.tools input,.tools select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.tools input{flex:1 1 220px}
+.dh{font-family:"Do Hyeon",sans-serif;font-size:22px;margin:22px 0 10px}
+.ask{background:var(--soft);border-radius:16px;padding:20px;margin-top:32px;display:grid;gap:10px}
+.ask code{font-family:inherit;font-weight:700;background:var(--paper);padding:10px 12px;border-radius:10px;border:1px dashed var(--line);display:block}
+.note{font-size:13px;color:var(--muted)}
+.msg{background:var(--hi);color:var(--hi-ink);padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.ov{position:fixed;inset:0;background:rgba(10,14,40,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.ov[hidden]{display:none}
+.dlg{background:var(--paper);border-radius:18px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:12px}
+.dlg h3{font-size:28px}
+.dlg label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.dlg input,.dlg select,.dlg textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);min-height:44px}
+.dlg textarea{min-height:84px;resize:vertical}
+.row2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.dlg .acts{justify-content:flex-end}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .6s ease}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <h1>대화 기록장</h1>
+  <div class="sum" id="sum"><span>기록을 불러오는 중…</span></div>
+  <nav class="tabs" id="tabs">
+    <a href="#calendar" data-v="calendar">달력</a>
+    <a href="#progress" data-v="progress">진행 상황</a>
+    <a href="#log" data-v="log">전체 기록</a>
+  </nav>
+</header>
+<main class="band">
+  <div id="msg"></div>
+  <div id="view"></div>
+  <section class="ask">
+    <h3 style="font-size:24px">Claude에게 기록 맡기기</h3>
+    <div>다른 대화가 끝날 때 이렇게 말하면 Claude가 질문·답변 요약, 한 일, 진행률을 여기에 적어 둡니다.</div>
+    <code id="askText">방금 대화 내용을 '대화 기록장' 앱에 기록하고 진행률도 업데이트해줘</code>
+    <div><button class="btn sm" id="copyAsk">문구 복사</button> <span class="note" id="copyNote"></span></div>
+  </section>
+</main>
+<div class="ov" id="ov" hidden><form class="dlg" id="dlg"></form></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=['#2f6fdb','#e0532f','#1f9d6b','#9b51e0','#c98f00','#d6407a','#0f8fa3','#6d6f7a'];
+const WD=['일','월','화','수','목','금','토'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const kdate=s=>{const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'};
+const today=ymd(new Date());
+const S={topics:[],entries:[],view:'calendar',ym:new Date(),sel:today,q:'',tf:'',canWrite:false,db:undefined,loaded:0};
+S.ym.setDate(1);
+const tById=id=>S.topics.find(t=>t.id===id);
+const col=t=>COLORS[(t&&Number.isInteger(t.color)?t.color:0)%COLORS.length];
+const num=v=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Math.round(Number(v)))):null;
+
+function summary(){
+  if(S.loaded!==3)return;
+  const mPre=ymd(new Date()).slice(0,7);
+  const mc=S.entries.filter(e=>String(e.date).startsWith(mPre)).length;
+  const act=S.topics.filter(t=>t.status!=='완료'&&t.status!=='보류').length;
+  const last=S.entries.reduce((m,e)=>e.date>m?e.date:m,'');
+  $('#sum').innerHTML=`<span><b>${S.entries.length}</b>건 기록</span><span><b>${mc}</b>건 이번 달</span><span><b>${act}</b>개 주제 진행 중</span>`+(last?`<span>마지막 기록 <b style="font-size:18px">${esc(kdate(last))}</b></span>`:'');
+}
+function tagHtml(t){return `<span class="tag"><i class="dot" style="background:${col(t)}"></i>${esc(t?t.name:'주제 없음')}</span>`}
+function card(e){
+  const t=tById(e.topic);const p=num(e.progress);
+  const done=Array.isArray(e.done)&&e.done.length?`<ul>${e.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${e.by==='claude'?'<span>Claude 기록</span>':e.by==='auto'?'<span>자동 점검</span>':''}</div>
+  ${e.q?`<p class="q">${esc(e.q)}</p>`:''}${e.a?`<p class="a">${esc(e.a)}</p>`:''}${done}
+  ${S.canWrite?`<div class="acts"><button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button></div>`:''}</article>`;
+}
+function calView(){
+  const y=S.ym.getFullYear(),m=S.ym.getMonth();
+  const start=new Date(y,m,1-new Date(y,m,1).getDay());
+  const byDate={};for(const e of S.entries)(byDate[e.date]??=[]).push(e);
+  let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    if(i>=35&&d.getMonth()!==m)break;
+    const k=ymd(d),list=byDate[k]||[];
+    const tids=[...new Set(list.map(e=>e.topic))];
+    const chips=tids.slice(0,3).map(id=>{const t=tById(id);return `<span class="chip" style="background:${col(t)}">${esc(t?t.name:'기타')}</span>`}).join('');
+    const more=list.length>0?`<span class="more">${list.length}건${tids.length>3?' · +'+(tids.length-3):''}</span>`:'';
+    cells+=`<button class="day${d.getMonth()!==m?' out':''}${k===today?' today':''}" data-day="${k}" aria-pressed="${k===S.sel}" aria-label="${esc(kdate(k))} 기록 ${list.length}건"><span class="n">${d.getDate()}</span>${chips}${more}</button>`;
+  }
+  const sel=(byDate[S.sel]||[]);
+  return `<div class="bar"><h2>${y}년 ${m+1}월</h2><button class="btn" data-mv="-1" aria-label="이전 달">‹ 이전</button><button class="btn" data-mv="0">오늘</button><button class="btn" data-mv="1" aria-label="다음 달">다음 ›</button>${S.canWrite?'<button class="btn go" data-add="1">기록 추가</button>':''}</div>
+  <div class="cal-wrap"><div class="cal">${cells}</div>
+  <aside class="side"><h3>${esc(kdate(S.sel))}</h3>${sel.length?sel.map(card).join(''):`<p class="empty">이 날은 기록이 없어요.</p>`}</aside></div>`;
+}
+function topicStats(t){
+  const es=S.entries.filter(e=>e.topic===t.id).sort((a,b)=>a.date<b.date?-1:1);
+  const ps=es.map(e=>num(e.progress)).filter(v=>v!==null);
+  return {n:es.length,first:es[0]?.date||t.created,last:es.at(-1)?.date||t.updated,delta:ps.length>1?ps.at(-1)-ps[0]:null};
+}
+function progView(){
+  const order={'진행':0,'보류':1,'완료':2};
+  const ts=[...S.topics].sort((a,b)=>(order[a.status]??0)-(order[b.status]??0)||String(b.updated||'').localeCompare(String(a.updated||'')));
+  const ps=ts.map(t=>num(t.progress)??0);
+  const avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):0;
+  const rows=ts.map(t=>{const s=topicStats(t),p=num(t.progress)??0;
+    return `<div class="prow"><h3><i class="dot" style="background:${col(t)};width:14px;height:14px"></i>${esc(t.name)} <span class="st">${esc(t.status||'진행')}</span></h3>
+    <div class="pct">${p}%</div>
+    <div class="meter" role="img" aria-label="${esc(t.name)} 진행률 ${p}%"><i style="width:${p}%;background:${col(t)}"></i></div>
+    <div class="pinfo"><div><span>기록</span> ${s.n}건${s.delta?` · 처음보다 <b>+${s.delta}%p</b>`:''}</div><div><span>기간</span> ${s.first?esc(kdate(s.first)):'-'} ~ ${s.last?esc(kdate(s.last)):'-'}</div>
+    ${t.goal?`<div><span>목표</span> ${esc(t.goal)}</div>`:''}${t.next?`<div><span>다음 할 일</span> ${esc(t.next)}</div>`:''}</div>
+    <div class="acts" style="grid-column:1/-1;margin:0"><button class="btn sm" data-tlog="${esc(t.id)}">기록 보기</button>${S.canWrite?`<button class="btn sm" data-tedit="${esc(t.id)}">진행률·내용 고치기</button>`:''}</div></div>`}).join('');
+  return `<div class="bar"><h2>진행 상황</h2><span class="note">평균 ${avg}% · 주제 ${ts.length}개</span>${S.canWrite?'<button class="btn go" data-tnew="1">주제 추가</button>':''}</div>${rows||'<p class="empty">아직 주제가 없어요.</p>'}`;
+}
+function logView(){
+  const q=S.q.trim().toLowerCase();
+  const list=S.entries.filter(e=>(!S.tf||e.topic===S.tf)&&(!q||[e.q,e.a,...(e.done||[])].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  let html='',cur='';
+  for(const e of list){if(e.date!==cur){cur=e.date;html+=`<div class="dh">${esc(kdate(e.date))}</div>`}html+=card(e)}
+  return `<div class="bar"><h2>전체 기록</h2>${S.canWrite?'<button class="btn go" data-add="1">기록 추가</button>':''}</div>
+  <div class="tools"><input id="q" type="search" placeholder="질문·답변 검색" value="${esc(S.q)}" aria-label="검색"><select id="tf" aria-label="주제"><option value="">모든 주제</option>${S.topics.map(t=>`<option value="${esc(t.id)}"${t.id===S.tf?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+  <p class="note">${list.length}건</p>${html||'<p class="empty">맞는 기록이 없어요.</p>'}`;
+}
+function render(){
+  summary();
+  for(const a of document.querySelectorAll('#tabs a'))a.toggleAttribute('aria-current',a.dataset.v===S.view);
+  if(S.loaded!==3&&S.db!==null){$('#view').innerHTML='<p class="empty">기록을 불러오는 중…</p>';return}
+  $('#view').innerHTML=S.view==='progress'?progView():S.view==='log'?logView():calView();
+}
+function route(){const h=location.hash.slice(1);S.view=['progress','log'].includes(h)?h:'calendar';render()}
+addEventListener('hashchange',route);
+
+const ov=$('#ov'),dlg=$('#dlg');
+const close=()=>{ov.hidden=true;dlg.innerHTML=''};
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function topicOpts(sel){return S.topics.map(t=>`<option value="${esc(t.id)}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('')+'<option value="__new">+ 새 주제</option>'}
+function entryForm(e){
+  e=e||{date:S.view==='calendar'?S.sel:today,topic:S.tf||S.topics[0]?.id||'__new'};
+  dlg.innerHTML=`<h3>${e.id?'기록 고치기':'기록 추가'}</h3>
+  <div class="row2"><label>날짜<input type="date" name="date" required value="${esc(e.date)}"></label>
+  <label>주제<select name="topic">${topicOpts(e.topic)}</select></label></div>
+  <label id="ntw" ${e.topic==='__new'?'':'hidden'}>새 주제 이름<input name="ntopic"></label>
+  <label>질문<textarea name="q">${esc(e.q)}</textarea></label>
+  <label>답변 요약<textarea name="a">${esc(e.a)}</textarea></label>
+  <label>한 일 (한 줄에 하나)<textarea name="done">${esc((e.done||[]).join('\n'))}</textarea></label>
+  <label>이 기록 후 주제 진행률 (%)<input type="number" name="progress" min="0" max="100" inputmode="numeric" value="${num(e.progress)??''}"></label>
+  <div class="acts"><button type="button" class="btn" data-x="1">취소</button><button class="btn go">저장</button></div>`;
+  dlg.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(dlg);
+    let topic=f.get('topic');
+    if(topic==='__new'){const name=String(f.get('ntopic')||'').trim();if(!name)return;topic=await saveTopic({name,status:'진행',progress:0,created:f.get('date'),color:S.topics.length%COLORS.length})}
+    const p=num(f.get('progress')===''?NaN:f.get('progress'));
+    const data={date:f.get('date'),topic,q:String(f.get('q')).trim(),a:String(f.get('a')).trim(),done:String(f.get('done')).split('\n').map(s=>s.trim()).filter(Boolean),by:e.by||'me'};
+    if(p!==null)data.progress=p;
+    if(await write('entries/'+(e.id||newId()),data)){
+      const t=tById(topic);if(t&&(!t.updated||data.date>=t.updated)){const u={...strip(t),updated:data.date};if(p!==null)u.progress=p;await write('topics/'+topic,u)}
+      close();}};
+  dlg.querySelector('[name=topic]').onchange=ev=>{$('#ntw').hidden=ev.target.value!=='__new'};
+  ov.hidden=false;dlg.querySelector('input,select').focus();
+}
+function topicForm(t){
+  t=t||{status:'진행',progress:0,color:S.topics.length%COLORS.length,created:today};
+  dlg.innerHTML=`<h3>${t.id?'주제 고치기':'주제 추가'}</h3>
+  <label>이름<input name="name" required value="${esc(t.name)}"></label>
+  <div class="row2"><label>상태<select name="status">${['진행','보류','완료'].map(s=>`<option${s===(t.status||'진행')?' selected':''}>${s}</option>`).join('')}</select></label>
+  <label>색<select name="color">${COLORS.map((c,i)=>`<option value="${i}"${i===t.color?' selected':''}>색 ${i+1}</option>`).join('')}</select></label></div>
+  <label>진행률 <b id="pv">${num(t.progress)??0}%</b><input type="range" name="progress" min="0" max="100" step="5" value="${num(t.progress)??0}"></label>
+  <label>목표<textarea name="goal">${esc(t.goal)}</textarea></label>
+  <label>다음 할 일<textarea name="next">${esc(t.next)}</textarea></label>
+  <div class="acts">${t.id?'<button type="button" class="btn" data-tdel="1" style="margin-right:auto;color:var(--danger)">주제 지우기</button>':''}<button type="button" class="btn" data-x="1">취소</button><button class="btn go">저장</button></div>`;
+  dlg.querySelector('[name=progress]').oninput=ev=>{$('#pv').textContent=ev.target.value+'%'};
+  dlg.onsubmit=async ev=>{ev.preventDefault();const f=new FormData(dlg);
+    const d={...strip(t),name:String(f.get('name')).trim(),status:f.get('status'),color:Number(f.get('color')),progress:Number(f.get('progress')),goal:String(f.get('goal')).trim(),next:String(f.get('next')).trim(),updated:today};
+    if(await saveTopic(d,t.id))close()};
+  const del=dlg.querySelector('[data-tdel]');
+  if(del)del.onclick=async()=>{if(S.entries.some(e=>e.topic===t.id)){del.textContent='기록이 있는 주제는 못 지워요';return}if(await remove('topics/'+t.id))close()};
+  ov.hidden=false;dlg.querySelector('input').focus();
+}
+const strip=o=>{const{id,...r}=o||{};return r};
+async function saveTopic(d,id){id=id||newId();return (await write('topics/'+id,strip(d)))?id:null}
+function flash(t){$('#msg').innerHTML=t?`<div class="msg">${esc(t)}</div>`:''}
+async function write(path,data){
+  try{await S.db.doc(path).set(data);return true}
+  catch(err){if(err&&err.code==='invalid_argument'){S.canWrite=false;render();flash('이 화면에서는 기록을 바꿀 수 없어요. 보기만 가능해요.')}else if(err&&err.code==='quota_exceeded')flash('저장 공간이 가득 찼어요. 오래된 기록을 지워 주세요.');else flash('저장하지 못했어요. 잠시 뒤 다시 해 주세요.');return false}
+}
+async function remove(path){try{await S.db.doc(path).delete();return true}catch(e){flash('지우지 못했어요.');return false}}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.day){S.sel=d.day;const k=parse(d.day);if(k.getMonth()!==S.ym.getMonth()){S.ym=new Date(k.getFullYear(),k.getMonth(),1)}render();if(innerWidth<1000)document.querySelector('.side')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.mv!==undefined){const v=Number(d.mv);if(v===0){S.ym=new Date();S.ym.setDate(1);S.sel=today}else S.ym=new Date(S.ym.getFullYear(),S.ym.getMonth()+v,1);render()}
+  else if(d.add)entryForm();
+  else if(d.edit)entryForm(S.entries.find(e=>e.id===d.edit));
+  else if(d.del){if(b.dataset.sure){remove('entries/'+d.del)}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 지워요'}}
+  else if(d.tnew)topicForm();
+  else if(d.tedit)topicForm(tById(d.tedit));
+  else if(d.tlog){S.tf=d.tlog;S.q='';location.hash='log'}
+  else if(d.x)close();
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='q'){S.q=ev.target.value;const pos=ev.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
+document.addEventListener('change',ev=>{if(ev.target.id==='tf'){S.tf=ev.target.value;render()}});
+$('#copyAsk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#askText').textContent);$('#copyNote').textContent='복사했어요'}catch(e){$('#copyNote').textContent='복사가 막혀 있어요. 문구를 길게 눌러 복사해 주세요.'}});
+
+route();
+(async()=>{
+  const db=await claude.use('db');S.db=db;
+  if(!db){$('#sum').innerHTML='<span>로그인한 상태에서 열어야 기록이 보여요.</span>';$('#view').innerHTML='<p class="empty">기록 저장소에 연결할 수 없어요. Claude에 로그인한 뒤 다시 열어 주세요.</p>';return}
+  try{const u=await claude.use('user');const w=u?await u.can('data.write'):null;S.canWrite=w!==false}catch(e){S.canWrite=true}
+  const timer=setTimeout(()=>flash('기록 저장소가 아직 응답하지 않아요. 보이는 내용이 최신이 아닐 수 있어요.'),10000);
+  let got={t:false,e:false};
+  const done=(k,snap)=>{if(!snap.metadata.fromCache){got[k]=true;if(got.t&&got.e){clearTimeout(timer);if($('#msg').textContent.includes('응답'))flash('')}}};
+  const fail=()=>{clearTimeout(timer);flash('기록을 불러오지 못했어요. 페이지를 다시 열어 주세요.')};
+  db.collection('topics').onSnapshot(s=>{S.topics=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded|=1;done('t',s);if(S.loaded===3)render()},fail);
+  db.collection('entries').onSnapshot(s=>{S.entries=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.date==='string');S.loaded|=2;done('e',s);if(S.loaded===3)render()},fail);
+})();
+}
+</script>
+</body>
+</html>

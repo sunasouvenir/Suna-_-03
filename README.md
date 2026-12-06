@@ -13,6 +13,7 @@
 | `scraper/check.py` | 게시판을 읽어 키워드가 있는 새 글, 본문 첨부파일, 마감일을 저장 (표준 라이브러리만 사용) |
 | `.github/workflows/weekly-check.yml` | 매주 월요일 09:00 KST 자동 점검 후 `data/notices.json` 커밋 |
 | `manifest.webmanifest` | 홈 화면 추가용 |
+| `qa-log/index.html` | 대화 기록장: Claude와 나눈 질문·답변을 달력·진행률로 보는 앱 (claude.ai 아티팩트, 기록 규칙은 `CLAUDE.md`) |
 
 ## 쓰는 법
 
