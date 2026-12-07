@@ -1,6 +1,50 @@
 {
-  "checked": "2026-11-30",
+  "checked": "2026-12-07",
   "notices": [
+    {
+      "id": "yu:https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232784300",
+      "source": "yu",
+      "title": "2027학년도「숲해설가 전문과정」수강생 모집 안내 - 1월 6일(수) 부터 NEW",
+      "type": "수강생모집",
+      "url": "https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232784300",
+      "deadline": "2027-01-06",
+      "attachments": [],
+      "found": "2026-12-07",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8162&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "2027년 1분기 달서50플러스센터 정규강좌 수강생 모집",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8162&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": null,
+      "attachments": [],
+      "found": "2026-12-07",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8133&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "달콤한 달서학습달인 12월 수강생 모집",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8133&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": null,
+      "attachments": [],
+      "found": "2026-12-07",
+      "status": "auto"
+    },
+    {
+      "id": "dalseo:https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8131&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "source": "dalseo",
+      "title": "2027년 1분기 달서평생학습관 정규강좌 수강생 모집",
+      "type": "수강생모집",
+      "url": "https://edu.dalseo.daegu.kr/lll/index.do?menu_id=00006103&menu_link=/icms/bbs/selectBoardArticle.do&bbsId=BBS_00029&nttId=8131&bbsTyCode=BBST03&bbsAttrbCode=BBSA03",
+      "deadline": "2026-12-07",
+      "attachments": [],
+      "found": "2026-12-07",
+      "status": "auto"
+    },
     {
       "id": "yu:https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232670888",
       "source": "yu",
