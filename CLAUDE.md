@@ -24,8 +24,11 @@ claude-artifacts 도구(`db_query`, `db_write`)로 아래 형식에 맞춰 기�
 `entries/<id>` (id 예: 주제약자-MMDD, 같은 날 여러 건이면 뒤에 -2, -3. 이미 있는 id 와 겹치지 않게 먼저 확인)
 ```json
 {"date":"YYYY-MM-DD","topic":"<topic id>","q":"사용자 질문 요약(한 문장)",
- "a":"답변 요약(1~2문장)","done":["한 일", "..."],"progress":0-100,"by":"claude"}
+ "a":"답변 요약(1~2문장)","done":["한 일", "..."],"progress":0-100,"by":"claude",
+ "link":"https://claude.ai/code/<세션 id> 또는 결과물 아티팩트 주소"}
 ```
+
+- `link`: 그 기록이 나온 대화(Claude Code 세션 주소)나 결과물 주소. 앱에서 "대화 열기 / 결과물 열기" 버튼이 된다. 주제에도 대표 `link` 를 달 수 있다.
 
 - 날짜는 한국 시간 기준.
 - `by`: Claude가 대화 중 쓴 기록은 `claude`, 지난 작업에서 되살린 기록은 `restored`, 예약 작업 결과는 `auto`.

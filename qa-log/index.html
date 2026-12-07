@@ -38,6 +38,8 @@ main{max-width:1240px;margin:0 auto}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
 .btn:hover{background:var(--soft)}
 .btn.go{background:var(--band);color:#fff;border-color:var(--band)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+a.btn.go{color:#fff}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
 .cal-wrap{display:grid;gap:24px}
 @media(min-width:1000px){.cal-wrap{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
@@ -111,7 +113,7 @@ main{max-width:1240px;margin:0 auto}
     <h3 style="font-size:24px">Claude에게 기록 맡기기</h3>
     <div>다른 대화가 끝날 때 이렇게 말하면 Claude가 질문·답변 요약, 한 일, 진행률을 여기에 적어 둡니다.</div>
     <code id="askText">방금 대화 내용을 '대화 기록장' 앱에 기록하고 진행률도 업데이트해줘</code>
-    <div><button class="btn sm" id="copyAsk">문구 복사</button> <span class="note" id="copyNote"></span></div>
+    <div class="acts" style="flex-wrap:wrap;align-items:center"><a class="btn go" id="askNew" href="https://claude.ai/new" target="_blank" rel="noopener">Claude 새 대화에서 기록하기 ↗</a><a class="btn" href="https://claude.ai/code/session_01SeQgBGFZXGndSCCtjaRwoH" target="_blank" rel="noopener">이 앱을 만든 대화 열기 ↗</a><button class="btn sm" id="copyAsk">문구 복사</button> <span class="note" id="copyNote"></span></div>
   </section>
 </main>
 <div class="ov" id="ov" hidden><form class="dlg" id="dlg"></form></div>
@@ -126,6 +128,11 @@ const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const kdate=s=>{const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+')'};
 const today=ymd(new Date());
+const APP='https://claude.ai/artifact/ENp3iziogSvn8sGTUxHwER';
+const askUrl=extra=>'https://claude.ai/new?q='+encodeURIComponent(`'대화 기록장' 앱(${APP})에 기록 추가해줘.${extra?' '+extra:''} 질문·답변 요약, 한 일, 진행률을 적고 주제 진행률도 고쳐줘.`);
+const okLink=u=>typeof u==='string'&&u.startsWith('https://claude.ai/');
+const linkBtn=u=>okLink(u)?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${u.includes('/code/')?'대화 열기':'결과물 열기'} ↗</a>`:'';
+const addBtns=extra=>`<a class="btn go" href="${esc(askUrl(extra))}" target="_blank" rel="noopener">Claude에서 기록 추가 ↗</a>${S.canWrite?'<button class="btn" data-add="1">직접 적기</button>':''}`;
 const S={topics:[],entries:[],view:'calendar',ym:new Date(),sel:today,q:'',tf:'',canWrite:false,db:undefined,loaded:0};
 S.ym.setDate(1);
 const tById=id=>S.topics.find(t=>t.id===id);
@@ -146,7 +153,7 @@ function card(e){
   const done=Array.isArray(e.done)&&e.done.length?`<ul>${e.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${e.by==='claude'?'<span>Claude 기록</span>':e.by==='auto'?'<span>자동 점검</span>':e.by==='restored'?'<span>지난 기록에서 복원</span>':''}</div>
   ${e.q?`<p class="q">${esc(e.q)}</p>`:''}${e.a?`<p class="a">${esc(e.a)}</p>`:''}${done}
-  ${S.canWrite?`<div class="acts"><button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button></div>`:''}</article>`;
+  ${okLink(e.link)||S.canWrite?`<div class="acts">${linkBtn(e.link)}${S.canWrite?`<button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button>`:''}</div>`:''}</article>`;
 }
 function calView(){
   const y=S.ym.getFullYear(),m=S.ym.getMonth();
@@ -163,7 +170,7 @@ function calView(){
     cells+=`<button class="day${d.getMonth()!==m?' out':''}${k===today?' today':''}" data-day="${k}" aria-pressed="${k===S.sel}" aria-label="${esc(kdate(k))} 기록 ${list.length}건"><span class="n">${d.getDate()}</span>${chips}${more}</button>`;
   }
   const sel=(byDate[S.sel]||[]);
-  return `<div class="bar"><h2>${y}년 ${m+1}월</h2><button class="btn" data-mv="-1" aria-label="이전 달">‹ 이전</button><button class="btn" data-mv="0">오늘</button><button class="btn" data-mv="1" aria-label="다음 달">다음 ›</button>${S.canWrite?'<button class="btn go" data-add="1">기록 추가</button>':''}</div>
+  return `<div class="bar"><h2>${y}년 ${m+1}월</h2><button class="btn" data-mv="-1" aria-label="이전 달">‹ 이전</button><button class="btn" data-mv="0">오늘</button><button class="btn" data-mv="1" aria-label="다음 달">다음 ›</button>${addBtns('날짜는 '+kdate(S.sel)+'.')}</div>
   <div class="cal-wrap"><div class="cal">${cells}</div>
   <aside class="side"><h3>${esc(kdate(S.sel))}</h3>${sel.length?sel.map(card).join(''):`<p class="empty">이 날은 기록이 없어요.</p>`}</aside></div>`;
 }
@@ -183,7 +190,7 @@ function progView(){
     <div class="meter" role="img" aria-label="${esc(t.name)} 진행률 ${p}%"><i style="width:${p}%;background:${col(t)}"></i></div>
     <div class="pinfo"><div><span>기록</span> ${s.n}건${s.delta?` · 처음보다 <b>+${s.delta}%p</b>`:''}</div><div><span>기간</span> ${s.first?esc(kdate(s.first)):'-'} ~ ${s.last?esc(kdate(s.last)):'-'}</div>
     ${t.goal?`<div><span>목표</span> ${esc(t.goal)}</div>`:''}${t.next?`<div><span>다음 할 일</span> ${esc(t.next)}</div>`:''}</div>
-    <div class="acts" style="grid-column:1/-1;margin:0"><button class="btn sm" data-tlog="${esc(t.id)}">기록 보기</button>${S.canWrite?`<button class="btn sm" data-tedit="${esc(t.id)}">진행률·내용 고치기</button>`:''}</div></div>`}).join('');
+    <div class="acts" style="grid-column:1/-1;margin:0"><button class="btn sm" data-tlog="${esc(t.id)}">기록 보기</button>${linkBtn(t.link)}<a class="btn sm" href="${esc(askUrl(`주제는 '${t.name}'.`))}" target="_blank" rel="noopener">이 주제로 기록 추가 ↗</a>${S.canWrite?`<button class="btn sm" data-tedit="${esc(t.id)}">진행률·내용 고치기</button>`:''}</div></div>`}).join('');
   return `<div class="bar"><h2>진행 상황</h2><span class="note">평균 ${avg}% · 주제 ${ts.length}개</span>${S.canWrite?'<button class="btn go" data-tnew="1">주제 추가</button>':''}</div>${rows||'<p class="empty">아직 주제가 없어요.</p>'}`;
 }
 function logView(){
@@ -191,7 +198,7 @@ function logView(){
   const list=S.entries.filter(e=>(!S.tf||e.topic===S.tf)&&(!q||[e.q,e.a,...(e.done||[])].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   let html='',cur='';
   for(const e of list){if(e.date!==cur){cur=e.date;html+=`<div class="dh">${esc(kdate(e.date))}</div>`}html+=card(e)}
-  return `<div class="bar"><h2>전체 기록</h2>${S.canWrite?'<button class="btn go" data-add="1">기록 추가</button>':''}</div>
+  return `<div class="bar"><h2>전체 기록</h2>${addBtns(S.tf&&tById(S.tf)?`주제는 '${tById(S.tf).name}'.`:'')}</div>
   <div class="tools"><input id="q" type="search" placeholder="질문·답변 검색" value="${esc(S.q)}" aria-label="검색"><select id="tf" aria-label="주제"><option value="">모든 주제</option>${S.topics.map(t=>`<option value="${esc(t.id)}"${t.id===S.tf?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
   <p class="note">${list.length}건</p>${html||'<p class="empty">맞는 기록이 없어요.</p>'}`;
 }
@@ -274,6 +281,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='q'){S.q=ev.target.value;const pos=ev.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
 document.addEventListener('change',ev=>{if(ev.target.id==='tf'){S.tf=ev.target.value;render()}});
+$('#askNew').href=askUrl('');
 $('#copyAsk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#askText').textContent);$('#copyNote').textContent='복사했어요'}catch(e){$('#copyNote').textContent='복사가 막혀 있어요. 문구를 길게 눌러 복사해 주세요.'}});
 
 route();
