@@ -119,7 +119,7 @@ main{max-width:1240px;margin:0 auto}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLORS=['#2f6fdb','#e0532f','#1f9d6b','#9b51e0','#c98f00','#d6407a','#0f8fa3','#6d6f7a'];
+const COLORS=['#2f6fdb','#e0532f','#1f9d6b','#9b51e0','#c98f00','#d6407a','#0f8fa3','#6d6f7a','#8a5a2b','#4f8a1f','#b8336a','#4b5bd6'];
 const WD=['일','월','화','수','목','금','토'];
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -144,7 +144,7 @@ function tagHtml(t){return `<span class="tag"><i class="dot" style="background:$
 function card(e){
   const t=tById(e.topic);const p=num(e.progress);
   const done=Array.isArray(e.done)&&e.done.length?`<ul>${e.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-  return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${e.by==='claude'?'<span>Claude 기록</span>':e.by==='auto'?'<span>자동 점검</span>':''}</div>
+  return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${e.by==='claude'?'<span>Claude 기록</span>':e.by==='auto'?'<span>자동 점검</span>':e.by==='restored'?'<span>지난 기록에서 복원</span>':''}</div>
   ${e.q?`<p class="q">${esc(e.q)}</p>`:''}${e.a?`<p class="a">${esc(e.a)}</p>`:''}${done}
   ${S.canWrite?`<div class="acts"><button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button></div>`:''}</article>`;
 }
