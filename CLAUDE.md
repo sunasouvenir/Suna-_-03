@@ -32,5 +32,7 @@ claude-artifacts 도구(`db_query`, `db_write`)로 아래 형식에 맞춰 기�
 
 - 날짜는 한국 시간 기준.
 - `by`: Claude가 대화 중 쓴 기록은 `claude`, 지난 작업에서 되살린 기록은 `restored`, 예약 작업 결과는 `auto`.
+- 매일 21:37(한국 시간) 예약 작업 '대화 기록장 매일 자동 기록'이 그날의 Claude Code 세션과 새 결과물을 `entries/a-MMDD-…` 로 적는다.
+- 일반 채팅(claude.ai) 기록은 내보내기 파일에서 만든 `qa-log/chats.json`(날짜별 기록)과 `qa-log/meta.json`(대화창 목록·요약, 결과물 목록)으로 앱에 함께 올린다. 개인 대화라 이 두 파일은 저장소에 올리지 않는다(.gitignore).
 - 기록 후 해당 주제의 `progress`, `updated`, `next` 도 함께 고친다.
 - 진행률은 목표 대비 Claude의 추정치이며, 사용자가 앱에서 직접 고칠 수 있다.
