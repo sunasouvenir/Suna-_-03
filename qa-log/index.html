@@ -65,6 +65,8 @@ a.btn.go{color:#fff}
 .a{margin:0;white-space:pre-wrap}
 .a::before{content:"A. ";color:var(--muted);font-weight:700}
 .card ul{margin:8px 0 0;padding-left:20px}
+.card details{margin-top:8px;font-size:15px}.card summary{cursor:pointer;color:var(--muted);min-height:32px;display:flex;align-items:center}
+.card ol{margin:6px 0 0;padding-left:22px;display:grid;gap:4px}
 .pg{white-space:nowrap;background:var(--hi);color:var(--hi-ink);border-radius:6px;padding:0 6px;font-weight:700}
 .acts{display:flex;gap:6px;margin-top:10px}
 .empty{color:var(--muted);padding:24px 0}
@@ -131,9 +133,12 @@ const today=ymd(new Date());
 const APP='https://claude.ai/artifact/ENp3iziogSvn8sGTUxHwER';
 const askUrl=extra=>'https://claude.ai/new?q='+encodeURIComponent(`'대화 기록장' 앱(${APP})에 기록 추가해줘.${extra?' '+extra:''} 질문·답변 요약, 한 일, 진행률을 적고 주제 진행률도 고쳐줘.`);
 const okLink=u=>typeof u==='string'&&u.startsWith('https://claude.ai/');
-const linkBtn=u=>okLink(u)?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${u.includes('/code/')?'대화 열기':'결과물 열기'} ↗</a>`:'';
+const linkBtn=u=>okLink(u)?`<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">${/\/(code|chat)\//.test(u)?'대화 열기':'결과물 열기'} ↗</a>`:'';
+const BY={claude:'Claude 기록',auto:'자동 점검',restored:'지난 기록에서 복원',chat:'일반 채팅'};
 const addBtns=extra=>`<a class="btn go" href="${esc(askUrl(extra))}" target="_blank" rel="noopener">Claude에서 기록 추가 ↗</a>${S.canWrite?'<button class="btn" data-add="1">직접 적기</button>':''}`;
-const S={topics:[],entries:[],view:'calendar',ym:new Date(),sel:today,q:'',tf:'',canWrite:false,db:undefined,loaded:0};
+const S={topics:[],entries:[],dbE:[],chats:[],view:'calendar',ym:new Date(),sel:today,q:'',tf:'',bf:'',canWrite:false,db:undefined,loaded:0};
+const merge=()=>{S.entries=S.dbE.concat(S.chats)};
+fetch('chats.json').then(r=>r.ok?r.json():[]).then(a=>{S.chats=(Array.isArray(a)?a:[]).filter(e=>e&&typeof e.date==='string').map(e=>({...e,_f:true}));merge();render()}).catch(()=>{});
 S.ym.setDate(1);
 const tById=id=>S.topics.find(t=>t.id===id);
 const col=t=>COLORS[(t&&Number.isInteger(t.color)?t.color:0)%COLORS.length];
@@ -151,9 +156,10 @@ function tagHtml(t){return `<span class="tag"><i class="dot" style="background:$
 function card(e){
   const t=tById(e.topic);const p=num(e.progress);
   const done=Array.isArray(e.done)&&e.done.length?`<ul>${e.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
-  return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${e.by==='claude'?'<span>Claude 기록</span>':e.by==='auto'?'<span>자동 점검</span>':e.by==='restored'?'<span>지난 기록에서 복원</span>':''}</div>
+  return `<article class="card"><div class="meta">${tagHtml(t)}<span>${esc(kdate(e.date))}</span>${p!==null?`<span class="pg">진행 ${p}%</span>`:''}${BY[e.by]?`<span>${BY[e.by]}</span>`:''}</div>
   ${e.q?`<p class="q">${esc(e.q)}</p>`:''}${e.a?`<p class="a">${esc(e.a)}</p>`:''}${done}
-  ${okLink(e.link)||S.canWrite?`<div class="acts">${linkBtn(e.link)}${S.canWrite?`<button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button>`:''}</div>`:''}</article>`;
+  ${Array.isArray(e.qs)&&e.qs.length>1?`<details><summary>이 날 질문 ${e.qs.length}개 모두 보기</summary><ol>${e.qs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}
+  ${okLink(e.link)||(S.canWrite&&!e._f)?`<div class="acts">${linkBtn(e.link)}${S.canWrite&&!e._f?`<button class="btn sm" data-edit="${esc(e.id)}">고치기</button><button class="btn sm" data-del="${esc(e.id)}">지우기</button>`:''}</div>`:''}</article>`;
 }
 function calView(){
   const y=S.ym.getFullYear(),m=S.ym.getMonth();
@@ -195,11 +201,11 @@ function progView(){
 }
 function logView(){
   const q=S.q.trim().toLowerCase();
-  const list=S.entries.filter(e=>(!S.tf||e.topic===S.tf)&&(!q||[e.q,e.a,...(e.done||[])].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const list=S.entries.filter(e=>(!S.tf||e.topic===S.tf)&&(!S.bf||(S.bf==='chat')===!!e._f)&&(!q||[e.q,e.a,...(e.done||[]),...(e.qs||[])].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
   let html='',cur='';
   for(const e of list){if(e.date!==cur){cur=e.date;html+=`<div class="dh">${esc(kdate(e.date))}</div>`}html+=card(e)}
   return `<div class="bar"><h2>전체 기록</h2>${addBtns(S.tf&&tById(S.tf)?`주제는 '${tById(S.tf).name}'.`:'')}</div>
-  <div class="tools"><input id="q" type="search" placeholder="질문·답변 검색" value="${esc(S.q)}" aria-label="검색"><select id="tf" aria-label="주제"><option value="">모든 주제</option>${S.topics.map(t=>`<option value="${esc(t.id)}"${t.id===S.tf?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+  <div class="tools"><input id="q" type="search" placeholder="질문·답변 검색" value="${esc(S.q)}" aria-label="검색"><select id="bf" aria-label="종류"><option value="">모든 종류</option><option value="chat"${S.bf==='chat'?' selected':''}>일반 채팅</option><option value="rec"${S.bf==='rec'?' selected':''}>작업 기록</option></select><select id="tf" aria-label="주제"><option value="">모든 주제</option>${S.topics.map(t=>`<option value="${esc(t.id)}"${t.id===S.tf?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
   <p class="note">${list.length}건</p>${html||'<p class="empty">맞는 기록이 없어요.</p>'}`;
 }
 function render(){
@@ -280,7 +286,7 @@ document.addEventListener('click',ev=>{
   else if(d.x)close();
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='q'){S.q=ev.target.value;const pos=ev.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(pos,pos)}});
-document.addEventListener('change',ev=>{if(ev.target.id==='tf'){S.tf=ev.target.value;render()}});
+document.addEventListener('change',ev=>{if(ev.target.id==='tf'){S.tf=ev.target.value;render()}else if(ev.target.id==='bf'){S.bf=ev.target.value;render()}});
 $('#askNew').href=askUrl('');
 $('#copyAsk').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#askText').textContent);$('#copyNote').textContent='복사했어요'}catch(e){$('#copyNote').textContent='복사가 막혀 있어요. 문구를 길게 눌러 복사해 주세요.'}});
 
@@ -294,7 +300,7 @@ route();
   const done=(k,snap)=>{if(!snap.metadata.fromCache){got[k]=true;if(got.t&&got.e){clearTimeout(timer);if($('#msg').textContent.includes('응답'))flash('')}}};
   const fail=()=>{clearTimeout(timer);flash('기록을 불러오지 못했어요. 페이지를 다시 열어 주세요.')};
   db.collection('topics').onSnapshot(s=>{S.topics=s.docs.map(d=>({id:d.id,...d.data()}));S.loaded|=1;done('t',s);if(S.loaded===3)render()},fail);
-  db.collection('entries').onSnapshot(s=>{S.entries=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.date==='string');S.loaded|=2;done('e',s);if(S.loaded===3)render()},fail);
+  db.collection('entries').onSnapshot(s=>{S.dbE=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>typeof e.date==='string');merge();S.loaded|=2;done('e',s);if(S.loaded===3)render()},fail);
 })();
 }
 </script>
