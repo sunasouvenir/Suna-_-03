@@ -133,20 +133,18 @@ footer svg{width:100%;max-width:900px;height:90px;display:block;margin:0 auto 8p
 .res{position:relative;min-height:clamp(320px,54vh,700px)}
 .res>.empty{position:absolute;inset:0}
 .fill{position:absolute;inset:0}
-@property --gs{syntax:'<number>';inherits:true;initial-value:.22}
-.blobs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px clamp(6px,2vw,28px)}
-.bl{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;text-align:center;transition:--gs 1.1s cubic-bezier(.25,1.5,.45,1)}
-.bbox{position:relative;container-type:size;min-height:0}
-.sh{position:absolute;left:50%;top:50%;width:min(100cqw,100cqh);aspect-ratio:1;translate:-50% -50%}
-.sh svg{display:block;width:100%;height:100%;overflow:visible;transform:scale(var(--gs));rotate:var(--tilt,0deg)}
+.scat{position:absolute;inset:0}
+.decor{position:absolute;inset:0;pointer-events:none}
+.decor svg{position:absolute;overflow:visible;opacity:.85}
+.bl{position:absolute;left:0;top:0;width:60px;aspect-ratio:1;container-type:inline-size;transition:transform 1s cubic-bezier(.3,1.25,.5,1),width 1s cubic-bezier(.25,1.45,.45,1);z-index:1}
+.bl svg{display:block;width:100%;height:100%;overflow:visible;rotate:var(--tilt,0deg)}
 .bl.bump svg{animation:wig .7s ease}
-@keyframes wig{30%{rotate:calc(var(--tilt,0deg) - 9deg)}65%{rotate:calc(var(--tilt,0deg) + 6deg)}}
-.bn{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fj);font-weight:400;color:#2b231e;line-height:1;font-size:calc(min(100cqw,100cqh)*(.08 + .14*var(--gs)))}
+@keyframes wig{30%{rotate:calc(var(--tilt,0deg) - 9deg);scale:1.08}65%{rotate:calc(var(--tilt,0deg) + 6deg)}}
+.bn{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fj);font-weight:400;color:#2b231e;line-height:1;font-size:max(15px,24cqw)}
 .bn span{display:inline-block}
 .bl.bump .bn span{animation:bump .5s ease}
-.bl-l{font-weight:700;font-size:clamp(15px,1.7vw,22px);line-height:1.3;padding-top:6px}
-.bl-l small{display:block;font-family:var(--fb);font-weight:400;font-size:clamp(13px,1.2vw,16px);color:var(--soft)}
-@media(max-width:560px){.blobs.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bl-l{position:absolute;left:50%;top:100%;translate:-50% 0;width:max-content;max-width:min(240px,46vw);margin-top:2px;text-align:center;font-weight:700;font-size:clamp(15px,1.6vw,20px);line-height:1.25;text-shadow:0 0 6px var(--bg),0 0 3px var(--bg)}
+.bl-l small{display:block;font-family:var(--fb);font-weight:400;font-size:clamp(13px,1.2vw,15px);color:var(--soft)}
 .cloud{position:absolute;inset:0;overflow:hidden}
 .cw{position:absolute;left:0;top:0;font-family:var(--fj);line-height:1;white-space:nowrap;transition:transform .9s cubic-bezier(.3,1.25,.5,1),font-size .9s cubic-bezier(.3,1.25,.5,1)}
 .cw span{display:block;animation:pop .7s cubic-bezier(.3,1.7,.5,1) both}
@@ -452,24 +450,78 @@ function makeView(q,box){
  const setEmpty=n=>{empty.hidden=n>0};
  if(q.type==='choice'||q.type==='scale'){
   const isS=q.type==='scale';
-  const labels=isS?['1','2','3','4','5']:q.options;
+  const labels=isS?['1점','2점','3점','4점','5점']:q.options;
   const cols=isS?['var(--s)','var(--b)','var(--y)','var(--o)','var(--r)']:q.options.map((_,i)=>C[i%8]);
   const shp=isS?[1,5,0,3,2]:q.options.map((_,i)=>i%SHAPES.length);
-  const grid=`<div class="blobs${labels.length>3?' many':''}" style="--k:${labels.length}">${labels.map((l,i)=>`<div class="bl" style="--tilt:${(hash(l+i)%15)-7}deg"><div class="bbox"><div class="sh"><svg viewBox="-100 -100 200 200" aria-hidden="true">${SHAPES[shp[i]](cols[i])}</svg><b class="bn"><span>0</span></b></div></div><div class="bl-l${isS?' pen':''}"${isS?' style="font-size:30px;font-weight:400"':''}>${esc(l)}<small></small></div></div>`).join('')}</div>`;
+  const seed=hash(q.id)%2147483646+1;
+  const field=`<div class="scat"><div class="decor"></div>${labels.map((l,i)=>`<div class="bl" style="--tilt:${(hash(l+i)%21)-10}deg"><svg viewBox="-100 -100 200 200" aria-hidden="true">${SHAPES[shp[i]](cols[i])}</svg><b class="bn"><span>0</span></b><div class="bl-l${isS?' pen':''}"${isS?' style="font-size:30px;font-weight:400"':''}>${esc(l)}<small></small></div></div>`).join('')}</div>`;
   body.className='fill';
-  body.innerHTML=isS?`<div class="scale2"><div class="avg"><b>0.0</b><span class="muted">평균 · <i>0</i>명</span></div><div class="sbox">${grid}</div><div class="ends"><span>1 · ${esc(q.lo)}</span><span>5 · ${esc(q.hi)}</span></div></div>`:grid;
+  body.innerHTML=isS?`<div class="scale2"><div class="avg"><b>0.0</b><span class="muted">평균 · <i>0</i>명</span></div><div class="sbox">${field}</div><div class="ends"><span>1 · ${esc(q.lo)}</span><span>5 · ${esc(q.hi)}</span></div></div>`:field;
   setEmpty(1);
+  const scat=body.querySelector('.scat'),els=[...scat.querySelectorAll('.bl')];
+  const items=els.map(el=>({el,v:0,x:null,y:null,r:20}));
+  /* anchors: a jittered, shuffled grid so shapes spread unevenly over the whole field */
+  let anchW=0,anchH=0;
+  const anchors=(W,H)=>{
+   const R=rnd(seed),n=items.length,cols=Math.max(1,Math.round(Math.sqrt(n*W/H))),rows=Math.ceil(n/cols);
+   const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c,r]);
+   for(let i=cells.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+   items.forEach((it,i)=>{const[c,r]=cells[i],cw=W/cols,ch=H/rows,off=(r%2?.18:-.18)*cw;
+    it.ax=Math.min(W*.92,Math.max(W*.08,(c+.5)*cw+off+(R()-.5)*cw*.35));it.ay=(r+.5)*ch+(R()-.5)*ch*.35;
+    if(it.x==null||anchW!==W||anchH!==H){it.x=it.ax;it.y=it.ay}});
+   anchW=W;anchH=H;
+  };
+  const decorate=(W,H)=>{
+   const R=rnd(seed*7%2147483646+1),kinds=[
+    c=>dot(0,0,13,c),c=>stroke('M0-30c10 10-10 20 0 30s-10 20 0 30',c,8),c=>burst(0,0,34,c),
+    c=>stroke('M-30 8c5-24 25-24 30 0c5-24 25-24 30 0',c,8),c=>stroke('M-24 4c2-20 20-20 15 0c-2 9-10 5-5-3c5-6 17-6 17 3c0 8-8 6-5-2c3-8 17-8 17 2',c,6),
+    c=>aster(0,0,24,c),c=>stroke('M-22 0h44',c,9),c=>sparkle(0,0,26,c),c=>stroke('M-22-12a22 22 0 0 0 44 0',c,9)];
+   const n=Math.round(Math.min(34,Math.max(10,W*H/15000)));
+   scat.querySelector('.decor').innerHTML=Array.from({length:n},()=>{
+    const z=26+R()*40,c=C[Math.floor(R()*8)],k=kinds[Math.floor(R()*kinds.length)];
+    return `<svg viewBox="-50 -50 100 100" style="left:${(R()*96).toFixed(1)}%;top:${(R()*94).toFixed(1)}%;width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;rotate:${Math.floor(R()*360)}deg" aria-hidden="true">${k(c)}</svg>`}).join('');
+  };
+  const LH=isS?40:52,pad=14;
+  const layout=()=>{
+   const W=scat.clientWidth,H=scat.clientHeight;if(!W||!H)return;
+   if(W!==anchW||H!==anchH){anchors(W,H);decorate(W,H)}
+   const mx=Math.max(1,...items.map(it=>it.v));
+   let big=Math.min(H*.38,W*.26,220);
+   for(let attempt=0;attempt<10;attempt++){
+    items.forEach(it=>{it.r=big*(.3+.7*Math.sqrt(it.v/mx))});
+    const area=items.reduce((a,it)=>a+(2*it.r+pad)*(2*it.r+LH+pad),0);
+    if(area>W*H*.62){big*=Math.sqrt(W*H*.62/area)*.98;continue}
+    let clash=false;
+    for(let k=0;k<260;k++){
+     clash=false;
+     for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+      const a=items[i],b=items[j];
+      const ox=a.r+b.r+pad-Math.abs(a.x-b.x),oy=a.r+b.r+LH+pad-Math.abs(a.y-b.y);
+      if(ox>0&&oy>0){if(ox>3&&oy>3)clash=true;
+       if(ox<oy){const d=(a.x>=b.x?1:-1)*ox/2;a.x+=d;b.x-=d}else{const d=(a.y>=b.y?1:-1)*oy/2;a.y+=d;b.y-=d}}
+     }
+     const pull=k<120?.02:0;items.forEach(it=>{it.x+=(it.ax-it.x)*pull;it.y+=(it.ay-it.y)*pull;
+      it.x=Math.min(W-it.r-2,Math.max(it.r+2,it.x));it.y=Math.min(H-it.r-LH,Math.max(it.r+2,it.y))});
+     if(!clash&&k>20)break;
+    }
+    if(!clash)break;big*=.9;
+   }
+   items.forEach(it=>{if(!it.placed)it.el.style.transition='none';it.el.style.width=(2*it.r).toFixed(1)+'px';it.el.style.transform=`translate(${(it.x-it.r).toFixed(1)}px,${(it.y-it.r).toFixed(1)}px)`});
+   items.forEach(it=>{if(!it.placed){void it.el.offsetWidth;it.el.style.transition='';it.placed=true}});
+  };
+  let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(layout)};
+  const ro=new ResizeObserver(later);ro.observe(scat);
   return{update(rs){
-   const t=tally(q,rs),mx=Math.max(1,...t.n);
-   body.querySelectorAll('.bl').forEach((b,i)=>{
-    const v=t.n[i],num=b.querySelector('.bn span');
-    if(num._v!=null&&v>num._v)bump(b);
-    tween(num,v);
-    b.querySelector('small').textContent=t.total?Math.round(v/t.total*100)+'%':'';
-    b.style.setProperty('--gs',(.22+.78*Math.sqrt(v/mx)).toFixed(3));
+   const t=tally(q,rs);
+   items.forEach((it,i)=>{
+    const v=t.n[i],num=it.el.querySelector('.bn span');
+    if(num._v!=null&&v>num._v)bump(it.el);
+    tween(num,v);it.v=v;
+    it.el.querySelector('small').textContent=t.total?Math.round(v/t.total*100)+'%':'';
    });
    if(isS){tween(body.querySelector('.avg b'),t.avg,1);body.querySelector('.avg i').textContent=t.total}
-  }};
+   layout();
+  },destroy(){ro.disconnect();cancelAnimationFrame(raf)}};
  }
  if(q.type==='words'){
   body.className='cloud';
