@@ -1,6 +1,38 @@
 {
-  "checked": "2026-12-07",
+  "checked": "2026-12-14",
   "notices": [
+    {
+      "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=253148",
+      "source": "seo",
+      "title": "2027년「알파벳부터 시작하는 생활영어 시즌1」 수강생 모집",
+      "type": "수강생모집",
+      "url": "https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=253148",
+      "deadline": "2026-12-21",
+      "attachments": [
+        {
+          "name": "쓰레기 배출요령 가이드",
+          "url": "https://dgs.go.kr/viewer/doc.html?fn=20260814022734407ruh&rs=/download/synap/BOARD/POST/582/"
+        }
+      ],
+      "found": "2026-12-14",
+      "status": "auto"
+    },
+    {
+      "id": "seo:https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252973",
+      "source": "seo",
+      "title": "서구 평생학습센터 「나만의 카드지갑 만들기」 가죽공예 원데이클래스 참여자 모집",
+      "type": "수강생모집",
+      "url": "https://www.dgs.go.kr/portal/board/post/view.do?bcIdx=502&mid=0401040200&idx=252973",
+      "deadline": "2026-11-26",
+      "attachments": [
+        {
+          "name": "쓰레기 배출요령 가이드",
+          "url": "https://dgs.go.kr/viewer/doc.html?fn=20260814022734407ruh&rs=/download/synap/BOARD/POST/582/"
+        }
+      ],
+      "found": "2026-12-14",
+      "status": "auto"
+    },
     {
       "id": "yu:https://www.yu.ac.kr/yulife/news/notice.do?mode=view&articleNo=232784300",
       "source": "yu",
