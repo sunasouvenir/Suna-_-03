@@ -42,7 +42,8 @@
 멘티미터처럼 발표 중에 청중이 휴대폰으로 답하는 투표판. 객관식, 워드클라우드, 척도(1~5), 자유응답.
 
 - `sondeul/index.html`: 앱 전체. 홈 → 만들기(편집) → 발표 화면 → 참여 화면(`?join=123456`).
-- `config.js` 가 없으면 **체험 모드**: 같은 브라우저 안(탭끼리, 발표 화면 옆 휴대폰 미리보기)에서만 연결됩니다.
-- 여러 휴대폰에서 실시간으로 쓰려면: Supabase SQL 편집기에서 `sondeul/schema.sql` 실행 →
-  `sondeul/config.example.js` 를 `sondeul/config.js` 로 복사해 주소와 publishable 키 입력 → GitHub Pages로 열기.
+- `sondeul/config.js` 에 Supabase(`suna-kit` 프로젝트) 연결이 들어 있어 여러 휴대폰이 실시간으로 참여합니다. 30명 동시 접속 시험 통과.
+  config.js 가 없는 곳(예: claude.ai 미리보기)에서는 **체험 모드**로, 같은 브라우저 안에서만 연결됩니다.
+- 청중용 주소: GitHub Pages를 켜면 `https://sunasouvenir.github.io/Suna-_-03/sondeul/`
+- Supabase 무료 프로젝트는 일주일 동안 안 쓰면 멈춥니다. 수업 전에 Supabase 대시보드에서 다시 켜 두세요.
 - 발표 자료는 발표자 브라우저에 저장되고, 발표를 시작하면 6자리 코드가 생깁니다. 발표자 키가 있는 브라우저만 화면을 넘기고 응답을 지울 수 있습니다.

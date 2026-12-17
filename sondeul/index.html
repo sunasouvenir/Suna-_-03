@@ -307,7 +307,7 @@ const Supa={
   ch.on('postgres_changes',{event:'*',schema:'public',table:'sd_sessions',filter:'code=eq.'+code},()=>cb('s'));
   if(withResponses)ch.on('postgres_changes',{event:'*',schema:'public',table:'sd_responses',filter:'code=eq.'+code},()=>cb('r'));
   ch.subscribe();
-  const t=setInterval(()=>cb('poll'),withResponses?6000:8000);
+  const t=setInterval(()=>cb('poll'),withResponses?3000:4000);
   return()=>{clearInterval(t);this.sb.removeChannel(ch)};
  }
 };
